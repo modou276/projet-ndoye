@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des Patients</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .btn-action {
+      margin: 1px;
+      padding: 5px 8px;
+    }
+    .action-group {
+      display: flex;
+      gap: 5px;
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" th:href="@{/}">
+      <i class="fas fa-heartbeat me-2"></i>
+      Suivi Médical
+    </a>
+    <div class="navbar-nav">
+      <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+      <a class="nav-link active" th:href="@{/patients}">Patients</a>
+      <a class="nav-link" th:href="@{/consultations}">Consultations</a>
+      <a class="nav-link" th:href="@{/rendezvous}">Rendez-vous</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12">
+      <h2><i class="fas fa-users me-2"></i>Gestion des Patients</h2>
+
+      <!-- Formulaire d'ajout -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">Ajouter un nouveau patient</h5>
+        </div>
+        <div class="card-body">
+          <form th:action="@{/patients}" th:object="${patient}" method="post">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="nom" class="form-label">Nom *</label>
+                  <input type="text" class="form-control" id="nom" th:field="*{nom}" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="prenom" class="form-label">Prénom *</label>
+                  <input type="text" class="form-control" id="prenom" th:field="*{prenom}" required>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="dateNaissance" class="form-label">Date de Naissance *</label>
+                  <input type="date" class="form-control" id="dateNaissance" th:field="*{dateNaissance}" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="email" class="form-label">Email *</label>
+                  <input type="email" class="form-control" id="email" th:field="*{email}" required>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="telephone" class="form-label">Téléphone</label>
+                  <input type="tel" class="form-control" id="telephone" th:field="*{telephone}" placeholder="+33 1 23 45 67 89">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="adresse" class="form-label">Adresse</label>
+                  <input type="text" class="form-control" id="adresse" th:field="*{adresse}" placeholder="123 Rue de Paris, 75001 Paris">
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success">
+              <i class="fas fa-save me-2"></i>Enregistrer le Patient
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Recherche -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">Rechercher un patient</h5>
+        </div>
+        <div class="card-body">
+          <form th:action="@{/patients/search}" method="get" class="row">
+            <div class="col-md-8">
+              <input type="text" name="nom" class="form-control" placeholder="Rechercher par nom...">
+            </div>
+            <div class="col-md-4">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-search me-2"></i>Rechercher
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Liste des patients -->
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <div class="row align-items-center">
+            <div class="col-md-6">
+              <h5 class="mb-0">Liste des Patients</h5>
+            </div>
+            <div class="col-md-6 text-end">
+              <span class="badge bg-light text-dark fs-6">
+                Total: <span th:text="${patients != null ? patients.size() : 0}">0</span> patients
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover table-striped">
+              <thead class="table-dark">
+              <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Date de Naissance</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th class="text-center">Actions</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="patient : ${patients}">
+                <td th:text="${patient.id}"></td>
+                <td th:text="${patient.nom}"></td>
+                <td th:text="${patient.prenom}"></td>
+                <td th:text="${#temporals.format(patient.dateNaissance, 'dd/MM/yyyy')}"></td>
+                <td>
+                  <a th:href="'mailto:' + ${patient.email}" class="text-decoration-none">
+                    <i class="fas fa-envelope me-1 text-primary"></i>
+                    <span th:text="${patient.email}"></span>
+                  </a>
+                </td>
+                <td>
+                  <a th:if="${patient.telephone}" th:href="'tel:' + ${patient.telephone}" class="text-decoration-none">
+                    <i class="fas fa-phone me-1 text-success"></i>
+                    <span th:text="${patient.telephone}"></span>
+                  </a>
+                  <span th:unless="${patient.telephone}" class="text-muted">Non renseigné</span>
+                </td>
+                <td class="text-center">
+                  <div class="action-group justify-content-center">
+                    <!-- Bouton Voir -->
+                    <a th:href="@{/patients/{id}(id=${patient.id})}"
+                       class="btn btn-sm btn-info btn-action"
+                       title="Voir les détails">
+                      <i class="fas fa-eye"></i>
+                    </a>
+
+                    <!-- Bouton Modifier -->
+                    <a th:href="@{/patients/edit/{id}(id=${patient.id})}"
+                       class="btn btn-sm btn-warning btn-action"
+                       title="Modifier le patient">
+                      <i class="fas fa-edit"></i>
+                    </a>
+
+                    <!-- Bouton Supprimer -->
+                    <form th:action="@{/patients/delete/{id}(id=${patient.id})}"
+                          method="post" style="display: inline;">
+                      <button type="submit" class="btn btn-sm btn-danger btn-action"
+                              onclick="return confirm('Êtes-vous sûr de vouloir supprimer le patient ${patient.nom} ${patient.prenom} ?')"
+                              title="Supprimer le patient">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Message si aucun patient -->
+              <tr th:if="${patients == null || patients.empty}">
+                <td colspan="7" class="text-center py-4">
+                  <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                  <h5 class="text-muted">Aucun patient enregistré</h5>
+                  <p class="text-muted">Utilisez le formulaire ci-dessus pour ajouter un nouveau patient.</p>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="bg-dark text-white text-center py-3 mt-5">
+  <div class="container">
+    <p>&copy; 2024 Application de Suivi Médical</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Script pour améliorer l'expérience utilisateur
+  document.addEventListener('DOMContentLoaded', function() {
+    // Focus sur le champ de recherche
+    const searchInput = document.querySelector('input[name="nom"]');
+    if (searchInput) {
+      searchInput.focus();
+    }
+
+    // Confirmation améliorée pour la suppression
+    const deleteButtons = document.querySelectorAll('button[onclick*="confirm"]');
+    deleteButtons.forEach(button => {
+      const originalOnclick = button.getAttribute('onclick');
+      button.addEventListener('click', function(e) {
+        if (!confirm('⚠️ Attention ! Cette action est irréversible.\n\nÊtes-vous sûr de vouloir supprimer ce patient ?')) {
+          e.preventDefault();
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
